@@ -1,0 +1,53 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5
+    container_name: open-webui
+    network_mode: host
+    restart: always
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL}
+      - PORT=${PORT}
+      - ENABLE_OPENAI_API=${ENABLE_OPENAI_API}
+      - OPENAI_API_BASE_URL=${OPENAI_API_BASE_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - WEBUI_NAME=${WEBUI_NAME}
+      - ENABLE_SIGNUP=${ENABLE_SIGNUP}
+      - STORAGE_PROVIDER=${STORAGE_PROVIDER}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
+      - S3_REGION_NAME=${S3_REGION_NAME}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+    volumes:
+      - open-webui:/app/backend/data
+    depends_on:
+      - tika
+      - open-terminal-1
+
+  tika:
+    image: apache/tika:3.2.3.0-full
+    container_name: tika
+    restart: unless-stopped
+    ports:
+      - "9998:9998"
+
+  open-terminal-1:
+    image: ghcr.io/open-webui/open-terminal:0.18.8
+    container_name: open-terminal-1
+    restart: unless-stopped
+    ports:
+      - "8881:8000"
+    environment:
+      - OPEN_TERMINAL_API_KEY=${OPEN_TERMINAL_API_KEY}
+      - OPEN_TERMINAL_MULTI_USER=${OPEN_TERMINAL_MULTI_USER}
+    volumes:
+      - /data/open-terminal-1:/home/user
+
+volumes:
+  open-webui:
+    external: true # Uses your existing 'open-webui' volume so you don't lose data
